@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eine aufrichtige Entschuldigung – Patrick</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fdf6ee;
+      --warm-1: #f5e6d3;
+      --warm-2: #e8c9a0;
+      --warm-3: #c9956b;
+      --warm-4: #a06540;
+      --text-dark: #2c1810;
+      --text-mid: #6b4230;
+      --text-soft: #9e7560;
+      --card-bg: #fffaf4;
+      --border: #e8d5be;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(201,149,107,0.13) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 80%, rgba(232,201,160,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 55% 5%, rgba(245,230,211,0.22) 0%, transparent 50%),
+        radial-gradient(ellipse at 5% 80%, rgba(232,201,160,0.1) 0%, transparent 45%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating petals decoration */
+    .petal {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.18;
+      font-size: 22px;
+      animation: drift linear infinite;
+    }
+    .petal:nth-child(1) { left: 8%; animation-duration: 18s; animation-delay: 0s; top: -40px; }
+    .petal:nth-child(2) { left: 25%; animation-duration: 22s; animation-delay: 4s; top: -40px; font-size: 16px; }
+    .petal:nth-child(3) { left: 55%; animation-duration: 16s; animation-delay: 8s; top: -40px; font-size: 18px; }
+    .petal:nth-child(4) { left: 78%; animation-duration: 20s; animation-delay: 2s; top: -40px; font-size: 14px; }
+    .petal:nth-child(5) { left: 92%; animation-duration: 25s; animation-delay: 6s; top: -40px; }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 5rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: rise 1s cubic-bezier(.22,1,.36,1) 0.1s forwards;
+    }
+
+    .hero-ring {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .hero-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px solid var(--warm-2);
+      animation: spin 12s linear infinite;
+    }
+
+    .hero-ring::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1px dashed var(--warm-2);
+      opacity: 0.5;
+      animation: spin 20s linear infinite reverse;
+    }
+
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      background: linear-gradient(145deg, var(--warm-1), var(--warm-2), #e8a87c);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      box-shadow:
+        0 12px 40px rgba(160,101,64,0.28),
+        0 4px 12px rgba(160,101,64,0.18),
+        inset 0 1px 0 rgba(255,255,255,0.4);
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-size: 34px;
+      font-weight: 400;
+      color: var(--text-dark);
+      letter-spacing: 0.3px;
+      margin-bottom: 0.6rem;
+      line-height: 1.2;
+    }
+
+    .hero-meta {
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-soft);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .hero-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 1.5rem auto 0;
+      width: fit-content;
+    }
+
+    .hero-divider span {
+      font-size: 16px;
+      color: var(--warm-3);
+    }
+
+    .hero-divider-line {
+      width: 50px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--warm-3));
+    }
+
+    .hero-divider-line.right {
+      background: linear-gradient(90deg, var(--warm-3), transparent);
+    }
+
+    /* Deco row */
+    .deco-row {
+      text-align: center;
+      margin: 2rem 0 2rem;
+      opacity: 0;
+      animation: rise 0.8s ease 0.3s forwards;
+    }
+
+    .deco-row .ornament {
+      font-size: 13px;
+      color: var(--warm-3);
+      letter-spacing: 10px;
+      opacity: 0.7;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2.25rem 2rem;
+      margin-bottom: 1.25rem;
+      box-shadow:
+        0 4px 24px rgba(160,101,64,0.07),
+        0 1px 6px rgba(160,101,64,0.09),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+      opacity: 0;
+      animation: rise 0.85s cubic-bezier(.22,1,.36,1) forwards;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--warm-1), var(--warm-3), var(--warm-4), var(--warm-3), var(--warm-1));
+    }
+
+    /* Corner ornament */
+    .card::after {
+      content: '✦';
+      position: absolute;
+      bottom: 12px;
+      right: 18px;
+      font-size: 11px;
+      color: var(--warm-2);
+      opacity: 0.6;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.4s; }
+    .card:nth-child(2) { animation-delay: 0.55s; }
+    .card:nth-child(3) { animation-delay: 0.7s; }
+
+    .card p {
+      font-size: 19px;
+      color: var(--text-mid);
+      line-height: 1.95;
+    }
+
+    .card p + p { margin-top: 1.1rem; }
+
+    .card p em {
+      color: var(--text-dark);
+      font-style: italic;
+    }
+
+    /* Section label */
+    .section-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--warm-3);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--warm-2), transparent);
+    }
+
+    /* Points */
+    .points {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .point {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .point-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--warm-1), var(--warm-2));
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      box-shadow: 0 2px 8px rgba(160,101,64,0.12);
+    }
+
+    .point p {
+      font-size: 18px !important;
+      line-height: 1.8 !important;
+      margin: 0 !important;
+    }
+
+    /* Signature */
+    .signature {
+      font-size: 24px !important;
+      font-style: italic;
+      color: var(--text-dark) !important;
+      margin-top: 1.5rem !important;
+    }
+
+    /* Shame box */
+    .shame-box {
+      background: linear-gradient(135deg, #fdecd8, var(--warm-1), #fdecd8);
+      border: 1px solid var(--warm-2);
+      border-radius: 18px;
+      padding: 1.75rem;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: rise 0.8s cubic-bezier(.22,1,.36,1) 0.85s forwards;
+      box-shadow: 0 4px 20px rgba(160,101,64,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shame-box::before {
+      content: '✦  ✦  ✦';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: var(--warm-3);
+      letter-spacing: 6px;
+      opacity: 0.5;
+    }
+
+    .shame-box::after {
+      content: '✦  ✦  ✦';
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: var(--warm-3);
+      letter-spacing: 6px;
+      opacity: 0.5;
+    }
+
+    .shame-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .shame-value {
+      font-size: 22px;
+      color: var(--text-dark);
+      font-style: italic;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-soft);
+      letter-spacing: 1.5px;
+      opacity: 0;
+      animation: rise 0.8s ease 1s forwards;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-12px) rotate(1deg); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.18; }
+      90% { opacity: 0.18; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating petals -->
+  <div class="petal">🌸</div>
+  <div class="petal">✿</div>
+  <div class="petal">🌸</div>
+  <div class="petal">✿</div>
+  <div class="petal">🌸</div>
+
+  <div class="page">
+
+    <div class="hero">
+      <div class="hero-ring">
+        <div class="hero-icon">🙏</div>
+      </div>
+      <h1>Eine aufrichtige Entschuldigung</h1>
+      <p class="hero-meta">Von Patrick &nbsp;·&nbsp; Volksfest 2026</p>
+      <div class="hero-divider">
+        <div class="hero-divider-line"></div>
+        <span>✦</span>
+        <div class="hero-divider-line right"></div>
+      </div>
+    </div>
+
+    <div class="deco-row">
+      <span class="ornament">❧ &nbsp; ❧ &nbsp; ❧</span>
+    </div>
+
+    <div class="card">
+      <p>Liebe Elina,</p>
+      <p>
+        manchmal passieren Dinge, bei denen man im Nachhinein nicht genau sagen kann,
+        wie es dazu kommen konnte — und trotzdem weiß man sofort, dass es falsch war.
+        Der Wangenkuss auf dem Volksfest war so ein Moment für mich.
+      </p>
+      <p>
+        Ich habe seitdem oft daran gedacht. Nicht weil ich nicht weiß, dass es peinlich war —
+        das weiß ich sehr gut — sondern weil mir wichtig ist, dass du weißt, dass es mir leid tut.
+        Wirklich.
+      </p>
+      <p>
+        Ich hätte das nie tun sollen. Punkt.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Was ich dir sagen möchte</div>
+      <div class="points">
+        <div class="point">
+          <div class="point-dot">💛</div>
+          <p>Du verdienst Respekt — als Person und in deiner Beziehung. Beides habe ich in diesem Moment nicht gezeigt, und das war falsch.</p>
+        </div>
+        <div class="point">
+          <div class="point-dot">🍺</div>
+          <p>Alkohol ist keine Entschuldigung. Er erklärt vielleicht wie es dazu kam — aber er macht es nicht weniger falsch.</p>
+        </div>
+        <div class="point">
+          <div class="point-dot">🤝</div>
+          <p>Ich hoffe, dass wir einfach normal miteinander umgehen können wie vorher — das ist mir wichtig.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p>Es tut mir leid, Elina. Aufrichtig. Von ganzem Herzen.</p>
+      <p>
+        Ich wünschte, ich könnte es ungeschehen machen. Da das nicht geht,
+        bleibt mir nur zu sagen: Es tut mir wirklich leid.
+      </p>
+      <p class="signature">— Patrick</p>
+    </div>
+
+    <div class="shame-box">
+      <p class="shame-label">Offizielles Scham-Level des Verfassers</p>
+      <p class="shame-value">Sehr hoch. Wirklich sehr hoch.</p>
+    </div>
+
+    <p class="footer">Keine weiteren Wangenküsse wurden seit dem Vorfall verteilt &nbsp;·&nbsp; Volksfest 2026</p>
+
+  </div>
+</body>
+</html>
